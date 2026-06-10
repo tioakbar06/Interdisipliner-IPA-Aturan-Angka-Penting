@@ -1,0 +1,1067 @@
+<!doctype html>
+<html lang="id" style="height:100vh;width:100vw;overflow:hidden">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap" rel="stylesheet">
+  <style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100vh;width:100vw;overflow:hidden;font-family:'Nunito',sans-serif;font-size:14px}
+:root{--bg:#0f172a;--surface:#1e293b;--primary:#38bdf8;--accent:#f472b6;--text:#e2e8f0;--green:#4ade80;--red:#fb7185;--yellow:#fbbf24}
+body{background:var(--bg);color:var(--text);position:fixed;top:0;left:0}
+.page{display:none;height:100vh;width:100vw;overflow:hidden;position:absolute;top:0;left:0}
+.page.active{display:flex;flex-direction:column}
+.btn{cursor:pointer;transition:all .2s;user-select:none}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.15)}
+.btn:active{transform:translateY(0);filter:brightness(.95)}
+.card{background:var(--surface);border-radius:16px;border:1px solid rgba(56,189,248,.15)}
+.glow{box-shadow:0 0 30px rgba(56,189,248,.15)}
+.fade-in{animation:fadeIn .5s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes pulse-glow{0%,100%{box-shadow:0 0 20px rgba(56,189,248,.2)}50%{box-shadow:0 0 40px rgba(56,189,248,.4)}}
+@keyframes bounce-pop{0%{transform:scale(0) translateY(0)}50%{transform:scale(1.1) translateY(-20px)}100%{transform:scale(0) translateY(-40px);opacity:0}}
+@keyframes slide-in-down{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+@keyframes glow-pulse{0%,100%{filter:drop-shadow(0 0 8px rgba(56,189,248,.3))}50%{filter:drop-shadow(0 0 16px rgba(56,189,248,.6))}}
+.float{animation:float 3s ease-in-out infinite}
+.pulse-glow{animation:pulse-glow 2s ease-in-out infinite}
+.bounce-pop{animation:bounce-pop .6s ease-out}
+.glow-pulse{animation:glow-pulse 1s ease-in-out}
+.tool-svg{filter:drop-shadow(0 0 8px rgba(56,189,248,.3))}
+.step-card{transition:all .3s;border-left:3px solid var(--primary)}
+.step-card:hover{border-left-color:var(--accent);background:rgba(56,189,248,.05)}
+input[type="number"],input[type="text"]{background:rgba(15,23,42,.8);border:2px solid rgba(56,189,248,.3);color:var(--text);border-radius:10px;padding:8px 14px;font-family:'JetBrains Mono',monospace;font-size:16px;outline:none;transition:border-color .2s}
+input:focus{border-color:var(--primary)}
+.tab-btn{transition:all .2s}
+.tab-btn.active{background:var(--primary);color:#0f172a}
+.progress-dot{width:12px;height:12px;border-radius:50%;background:rgba(56,189,248,.25);transition:all .3s}
+.progress-dot.done{background:var(--green)}
+.progress-dot.current{background:var(--primary);box-shadow:0 0 10px rgba(56,189,248,.5)}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(56,189,248,.25);border-radius:3px}
+.measuring-tool{background:linear-gradient(135deg,rgba(30,41,59,.9),rgba(15,23,42,.9));border:1px solid rgba(56,189,248,.2);border-radius:16px;padding:24px}
+.ruler-container{position:relative;height:80px;background:linear-gradient(to right,#fbbf24,#f59e0b);border-radius:8px;overflow:hidden}
+.ruler-mark{position:absolute;bottom:0;width:1px;background:rgba(15,23,42,.7)}
+.ruler-num{position:absolute;top:4px;font-size:10px;color:#0f172a;font-weight:700;font-family:'JetBrains Mono',monospace}
+.beaker{position:relative;width:120px;height:180px;border:3px solid rgba(56,189,248,.6);border-top:none;border-radius:0 0 12px 12px;margin:0 auto}
+.beaker-liquid{position:absolute;bottom:0;width:100%;border-radius:0 0 9px 9px;transition:height .5s;background:linear-gradient(to top,rgba(56,189,248,.7),rgba(56,189,248,.3))}
+.beaker-mark{position:absolute;right:-30px;font-size:9px;color:var(--text);font-family:'JetBrains Mono',monospace}
+.beaker-line{position:absolute;left:0;width:15px;height:1px;background:rgba(226,232,240,.4)}
+.thermo{width:30px;height:180px;background:rgba(226,232,240,.15);border-radius:15px 15px 0 0;position:relative;margin:0 auto;border:2px solid rgba(226,232,240,.3)}
+.thermo-fill{position:absolute;bottom:0;width:100%;border-radius:0 0 13px 13px;background:linear-gradient(to top,#fb7185,#f472b6);transition:height .5s}
+.thermo-mark{position:absolute;left:40px;font-size:9px;color:var(--text);font-family:'JetBrains Mono',monospace}
+.neraca{text-align:center}
+.feedback-box{border-radius:12px;padding:16px 20px;margin-top:12px;font-weight:600;animation:fadeIn .3s}
+.feedback-correct{background:rgba(74,222,128,.12);border:1px solid rgba(74,222,128,.3);color:var(--green)}
+.feedback-wrong{background:rgba(251,113,133,.12);border:1px solid rgba(251,113,133,.3);color:var(--red)}
+</style>
+  <style>body { box-sizing: border-box; }</style>
+  <style>
+/* ============ LAYOUT FIX: no empty space, no scrolling, aspect-agnostic ============ */
+html,body{height:100%!important;width:100%!important;min-height:0!important;min-width:0!important;overflow:hidden!important}
+.page{height:100%!important;width:100%!important;min-height:0;min-width:0;overflow:hidden!important}
+.page.active{display:flex;flex-direction:column}
+*{min-width:0;min-height:0}
+
+/* ===== OPENING ===== */
+#page-opening>div{justify-content:center}
+
+/* ===== MENU: distribute evenly, no dead space ===== */
+#page-menu>div.flex.flex-col{justify-content:space-between;padding-top:14px!important;padding-bottom:14px!important;gap:8px}
+#page-menu .fade-in.w-full{margin-bottom:0!important;flex:0 0 auto}
+#page-menu .fade-in.w-full .text-center{margin-bottom:8px!important}
+#page-menu .grid.grid-cols-4{margin-bottom:0!important}
+#page-menu .flex-1.min-h-0{display:flex;flex-direction:column;gap:10px;flex:1 1 auto;min-height:0}
+#page-menu .flex-1.min-h-0>.grid.grid-cols-2{flex:1 1 auto;min-height:0;margin-bottom:0!important;gap:10px}
+#page-menu .flex-1.min-h-0>.grid.grid-cols-2>button{min-height:0;padding:14px 12px;justify-content:center}
+#page-menu .flex-1.min-h-0>.card{flex:0 0 auto;margin-top:0!important}
+
+/* ===== MATERI: tab card fills, inner content stretches ===== */
+#page-materi>div.flex-1{padding-top:10px!important;padding-bottom:10px!important}
+#page-materi .max-w-3xl{height:100%}
+.materi-tab>.card{display:flex!important;flex-direction:column;min-height:0;height:100%;overflow:hidden}
+.materi-tab>.card>h3{flex:0 0 auto}
+.materi-tab>.card>p:first-of-type,.materi-tab>.card>p{flex:0 0 auto}
+.materi-tab>.card>.grid{flex:1 1 auto;min-height:0;align-content:stretch;gap:10px}
+.materi-tab>.card>.grid>.card{display:flex;flex-direction:column;justify-content:center;min-height:0}
+.materi-tab>.card>.space-y-3{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:space-evenly;gap:12px}
+.materi-tab>.card>.space-y-3>*{margin:0!important}
+/* tab 0 has stacked paragraphs - distribute */
+.materi-tab[data-tab="0"]>.card{justify-content:space-evenly;gap:8px}
+.materi-tab[data-tab="0"]>.card>*{margin:0!important}
+
+/* ===== TATA CARA: 8 step cards fill the area ===== */
+#page-tatacara>div.flex-1{padding-top:10px!important;padding-bottom:10px!important}
+#page-tatacara .max-w-3xl{height:100%;display:flex;flex-direction:column;min-height:0;gap:8px}
+#page-tatacara .max-w-3xl>h3{flex:0 0 auto;margin-bottom:0!important}
+#page-tatacara .grid{flex:1 1 auto;min-height:0;align-content:stretch;gap:8px!important}
+#page-tatacara .step-card{display:flex;align-items:center;min-height:0;padding:10px 12px!important}
+#page-tatacara>div.flex-1 .card.mt-2{flex:0 0 auto;margin-top:0!important}
+
+/* ===== LAB MAYA ===== */
+#page-lab>div.flex-1{padding-top:10px!important;padding-bottom:10px!important}
+#page-lab .max-w-4xl{display:flex;flex-direction:column;min-height:0;height:100%}
+#page-lab .max-w-4xl>div.text-center{flex:0 0 auto;margin-bottom:6px!important}
+#page-lab .max-w-4xl>div.text-center h2{font-size:1.4rem;line-height:1.2}
+#page-lab .max-w-4xl>div.text-center p{margin-top:0!important}
+/* selection grid: center, enlarge */
+#lab-challenge-select{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;min-height:0;margin-bottom:0!important}
+#lab-challenge-select .grid{gap:14px}
+#lab-challenge-select .grid>button{padding:22px 14px}
+#lab-challenge-select .grid .text-3xl{font-size:42px;margin-bottom:6px}
+/* active challenge: compact, fill */
+#lab-active-challenge{flex:1 1 auto;display:flex;flex-direction:column;min-height:0;overflow:hidden;gap:6px}
+#lab-active-challenge>.flex.justify-between{flex:0 0 auto;margin-bottom:0!important}
+#lab-active-challenge>.card.glow{flex:1 1 auto;min-height:0;overflow:hidden;display:flex;flex-direction:column;padding:12px!important;margin-bottom:0!important;gap:4px}
+#lab-active-challenge>.card.glow>div{flex:0 0 auto}
+#lab-active-challenge>.card.glow>div:first-child{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;margin-bottom:6px!important}
+#lab-active-challenge>div.text-center:last-child{flex:0 0 auto}
+#lab-reading{margin-bottom:4px!important}
+#lab-reading>div{margin-bottom:4px!important}
+#lab-question{margin-bottom:4px!important;padding:8px 12px!important}
+#lab-input-area{margin-bottom:4px!important}
+#lab-feedback,#lab-analysis{margin-bottom:4px!important}
+#lab-actions{margin-top:4px!important}
+
+/* ===== REFLEKSI: vertically center ===== */
+#page-refleksi>div.flex-1{padding-top:10px!important;padding-bottom:10px!important}
+#page-refleksi .max-w-2xl{display:flex;flex-direction:column;justify-content:center;min-height:0;height:100%}
+#refleksi-content{height:auto!important;flex:0 0 auto}
+
+/* compact small-viewport tweaks */
+@media (max-height:600px){
+  body{font-size:13px}
+  .text-2xl{font-size:1.4rem}
+  .text-4xl{font-size:1.9rem}
+  .text-5xl{font-size:2.2rem}
+  .text-3xl{font-size:1.6rem}
+  #page-opening svg{width:80px;height:80px}
+}
+@media (max-height:480px){
+  body{font-size:12px}
+  #page-opening svg{width:60px;height:60px}
+  .text-4xl,.text-5xl{font-size:1.6rem}
+}
+</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body style="height:100vh;width:100vw;overflow:hidden;position:fixed;top:0;left:0"><!-- ==================== PAGE: OPENING ==================== -->
+  <div id="page-opening" class="page active">
+   <div class="flex flex-col items-center justify-center h-full w-full px-6 text-center relative overflow-hidden"><!-- Animated background gradient -->
+    <div class="absolute inset-0" style="background:radial-gradient(ellipse at 50% 30%,rgba(56,189,248,.12),transparent 60%),radial-gradient(ellipse at 80% 70%,rgba(244,114,182,.1),transparent 50%);animation:float 6s ease-in-out infinite"></div><!-- Floating particles background -->
+    <div id="opening-particles" style="position:absolute;inset:0;pointer-events:none"></div>
+    <div class="relative z-10 fade-in"><!-- Animated Lab Icon -->
+     <div class="float mb-3 relative" style="animation:float 3s ease-in-out infinite">
+      <svg width="120" height="120" viewbox="0 0 120 120" class="tool-svg mx-auto" style="filter:drop-shadow(0 0 20px rgba(56,189,248,.4))"><rect x="45" y="10" width="30" height="8" rx="4" fill="#38bdf8" /> <rect x="50" y="18" width="20" height="35" rx="2" fill="none" stroke="#38bdf8" stroke-width="2.5" /> <path d="M50 53 L30 95 Q28 100 33 103 L87 103 Q92 100 90 95 L70 53" fill="none" stroke="#38bdf8" stroke-width="2.5" /> <path d="M35 95 L85 95" stroke="rgba(56,189,248,.3)" stroke-width="1" /> <path d="M38 87 L82 87" stroke="rgba(56,189,248,.2)" stroke-width="1" /> <ellipse cx="55" cy="80" rx="8" ry="5" fill="rgba(244,114,182,.4)" /> <ellipse cx="68" cy="85" rx="5" ry="3" fill="rgba(251,191,36,.4)" /> <circle cx="52" cy="72" r="2" fill="rgba(74,222,128,.5)" /> <circle cx="65" cy="75" r="1.5" fill="rgba(56,189,248,.6)" />
+      </svg><!-- Glow rings around icon -->
+      <div style="position:absolute;inset:-15px;border:2px solid rgba(56,189,248,.2);border-radius:50%;animation:pulse-glow 2s ease-in-out infinite"></div>
+      <div style="position:absolute;inset:-30px;border:1px solid rgba(56,189,248,.1);border-radius:50%;animation:pulse-glow 3s ease-in-out infinite;animation-delay:.3s"></div>
+     </div>
+     <h1 id="el-title" class="text-4xl md:text-5xl font-black mb-3" style="background:linear-gradient(135deg,#38bdf8,#f472b6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-shadow:0 0 30px rgba(56,189,248,.2)">Lab Maya Angka Penting</h1>
+     <p id="el-subtitle" class="text-lg md:text-xl font-semibold mb-1" style="color:var(--primary)">Interdisipliner IPA</p>
+     <p class="text-sm opacity-60 mb-3">Aturan Angka Penting — Kelas X SMA</p><!-- Animated features preview -->
+     <div class="flex justify-center gap-4 mb-4 text-xs opacity-70 flex-wrap">
+      <div class="flex items-center gap-1">
+       <span>📖</span> <span>Materi</span>
+      </div>
+      <div class="flex items-center gap-1">
+       <span>🧪</span> <span>Lab Maya</span>
+      </div>
+      <div class="flex items-center gap-1">
+       <span>🧠</span> <span>Refleksi</span>
+      </div>
+      <div class="flex items-center gap-1">
+       <span>⚡</span> <span>Offline</span>
+      </div>
+     </div><button class="btn px-10 py-4 rounded-2xl font-bold text-lg pulse-glow" style="background:linear-gradient(135deg,#38bdf8,#818cf8);color:#0f172a;box-shadow:0 8px 32px rgba(56,189,248,.3)" onclick="navigateTo('menu');createOpeningParticles(20)"> <span class="flex items-center gap-2"><i data-lucide="play" style="width:20px;height:20px"></i> Mulai Belajar</span> </button>
+    </div>
+   </div>
+  </div><!-- ==================== PAGE: MENU ==================== -->
+  <div id="page-menu" class="page"><!-- Floating background animation -->
+   <div id="menu-particles" style="position:absolute;inset:0;pointer-events:none"></div>
+   <div class="flex flex-col h-full w-full px-4 py-3 relative"><!-- Header with animated welcome -->
+    <div class="fade-in w-full mb-2">
+     <div class="text-center mb-3">
+      <p class="text-xs opacity-50 tracking-widest uppercase mb-1">🚀 Selamat datang</p>
+      <h2 class="text-2xl font-black mb-0" style="color:var(--primary)">Menu Utama</h2>
+      <p class="text-xs opacity-60">Pilih topik pembelajaran yang ingin kamu pelajari</p>
+     </div><!-- Info cards grid -->
+     <div class="grid grid-cols-4 gap-2 mb-3"><!-- Card 1: Total Materi -->
+      <div class="card p-2" style="background:linear-gradient(135deg,rgba(56,189,248,.1),rgba(56,189,248,.05));border:1px solid rgba(56,189,248,.2)">
+       <p class="text-xl font-bold mb-0">5</p>
+       <p class="text-xs opacity-60">Topik Materi</p>
+      </div><!-- Card 2: Lab Experiments -->
+      <div class="card p-2" style="background:linear-gradient(135deg,rgba(244,114,182,.1),rgba(244,114,182,.05));border:1px solid rgba(244,114,182,.2)">
+       <p class="text-xl font-bold mb-0">4</p>
+       <p class="text-xs opacity-60">Alat Ukur</p>
+      </div><!-- Card 3: Quiz -->
+      <div class="card p-2" style="background:linear-gradient(135deg,rgba(74,222,128,.1),rgba(74,222,128,.05));border:1px solid rgba(74,222,128,.2)">
+       <p class="text-xl font-bold mb-0">5</p>
+       <p class="text-xs opacity-60">Soal Refleksi</p>
+      </div><!-- Card 4: Status -->
+      <div class="card p-2" style="background:linear-gradient(135deg,rgba(251,191,36,.1),rgba(251,191,36,.05));border:1px solid rgba(251,191,36,.2)">
+       <p class="text-xl font-bold mb-0">✨</p>
+       <p class="text-xs opacity-60">Offline Mode</p>
+      </div>
+     </div>
+    </div><!-- Main menu buttons with enhanced styling -->
+    <div class="flex-1 min-h-0">
+     <div class="grid grid-cols-2 gap-3 mb-3"><!-- Materi Button --> <button onclick="navigateTo('materi')" class="btn card p-4 flex flex-col items-center gap-2 glow hover:border-sky-400 group transition-all" style="border:2px solid rgba(56,189,248,.2);background:linear-gradient(135deg,rgba(56,189,248,.08),rgba(56,189,248,.02))">
+       <div class="w-12 h-12 rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform" style="background:linear-gradient(135deg,rgba(56,189,248,.25),rgba(56,189,248,.08))"><i data-lucide="book-open" style="color:var(--primary);width:26px;height:26px"></i>
+       </div><span class="font-black text-base">Materi</span> <span class="text-xs opacity-50 text-center">Pelajari konsep angka penting dari dasar</span> </button> <!-- Tata Cara Button --> <button onclick="navigateTo('tatacara')" class="btn card p-4 flex flex-col items-center gap-2 glow hover:border-yellow-400 group transition-all" style="border:2px solid rgba(251,191,36,.2);background:linear-gradient(135deg,rgba(251,191,36,.08),rgba(251,191,36,.02))">
+       <div class="w-12 h-12 rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform" style="background:linear-gradient(135deg,rgba(251,191,36,.25),rgba(251,191,36,.08))"><i data-lucide="list-checks" style="color:var(--yellow);width:26px;height:26px"></i>
+       </div><span class="font-black text-base">Tata Cara</span> <span class="text-xs opacity-50 text-center">Panduan lengkap penggunaan lab maya</span> </button> <!-- Lab Maya Button (FEATURED) --> <button onclick="navigateTo('lab')" class="btn card p-4 flex flex-col items-center gap-2 glow hover:border-pink-400 group transition-all col-span-2" style="border:2px solid rgba(244,114,182,.3);background:linear-gradient(135deg,rgba(244,114,182,.12),rgba(244,114,182,.04));box-shadow:0 0 20px rgba(244,114,182,.15)">
+       <div class="flex justify-center gap-3 w-full">
+        <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:rgba(244,114,182,.2)"><span class="text-xl">📏</span>
+        </div>
+        <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:rgba(244,114,182,.2)"><span class="text-xl">🧪</span>
+        </div>
+        <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:rgba(244,114,182,.2)"><span class="text-xl">🌡️</span>
+        </div>
+        <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:rgba(244,114,182,.2)"><span class="text-xl">⚖️</span>
+        </div>
+       </div><span class="font-black text-lg">🧪 Lab Maya</span> <span class="text-xs opacity-50 text-center">Simulasi interaktif 4 alat ukur dengan 12 misi penuh</span>
+       <div class="text-xs" style="color:var(--accent)">→ Mulai petualangan sains!</div></button> <!-- Refleksi Button --> <button onclick="navigateTo('refleksi')" class="btn card p-4 flex flex-col items-center gap-2 glow hover:border-green-400 group transition-all" style="border:2px solid rgba(74,222,128,.2);background:linear-gradient(135deg,rgba(74,222,128,.08),rgba(74,222,128,.02))">
+       <div class="w-12 h-12 rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform" style="background:linear-gradient(135deg,rgba(74,222,128,.25),rgba(74,222,128,.08))"><i data-lucide="brain" style="color:var(--green);width:26px;height:26px"></i>
+       </div><span class="font-black text-base">Refleksi</span> <span class="text-xs opacity-50 text-center">Uji pemahaman dengan 5 soal menarik</span> </button> <!-- Tujuan Button --> <button onclick="navigateTo('tujuan')" class="btn card p-4 flex flex-col items-center gap-2 glow hover:border-violet-400 group transition-all" style="border:2px solid rgba(167,139,250,.2);background:linear-gradient(135deg,rgba(167,139,250,.08),rgba(167,139,250,.02))">
+       <div class="w-12 h-12 rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform" style="background:linear-gradient(135deg,rgba(167,139,250,.25),rgba(167,139,250,.08))"><i data-lucide="target" style="color:#a78bfa;width:26px;height:26px"></i>
+       </div><span class="font-black text-base">Tujuan</span> <span class="text-xs opacity-50 text-center">Capaian pembelajaran modul ini</span> </button>
+     </div><!-- Bottom motivational section -->
+     <div class="card p-3 mt-3 fade-in" style="background:linear-gradient(135deg,rgba(56,189,248,.08),rgba(244,114,182,.08));border:1px solid rgba(56,189,248,.2)">
+      <p class="text-xs font-bold mb-1" style="color:var(--primary)">💡 Tips Belajar Efektif</p>
+      <p class="text-xs opacity-80">Mulai dari Materi → Tata Cara → Lab Maya → Refleksi untuk hasil maksimal!</p>
+     </div>
+    </div>
+   </div>
+  </div><!-- ==================== PAGE: MATERI ==================== -->
+  <div id="page-materi" class="page">
+   <nav class="flex items-center justify-between px-6 py-3 shrink-0" style="background:var(--surface);border-bottom:1px solid rgba(56,189,248,.1)"><button onclick="navigateTo('menu')" class="btn flex items-center gap-2 text-sm" style="color:var(--primary)"><i data-lucide="arrow-left" style="width:16px;height:16px"></i> Menu</button> <span class="font-bold" style="color:var(--primary)">📖 Materi</span>
+    <div style="width:60px"></div>
+   </nav>
+   <div class="flex-1 min-h-0 overflow-hidden px-4 py-3">
+    <div class="max-w-3xl mx-auto h-full flex flex-col fade-in"><!-- Tab Navigation -->
+     <div class="flex gap-2 flex-wrap mb-2 shrink-0"><button class="tab-btn btn px-3 py-1 rounded-xl text-xs font-bold active" style="border:1px solid rgba(56,189,248,.3)" onclick="showMateriTab(0,this)">Pengertian</button> <button class="tab-btn btn px-3 py-1 rounded-xl text-xs font-bold" style="border:1px solid rgba(56,189,248,.3);color:var(--text)" onclick="showMateriTab(1,this)">Aturan AP</button> <button class="tab-btn btn px-3 py-1 rounded-xl text-xs font-bold" style="border:1px solid rgba(56,189,248,.3);color:var(--text)" onclick="showMateriTab(2,this)">Nol dalam AP</button> <button class="tab-btn btn px-3 py-1 rounded-xl text-xs font-bold" style="border:1px solid rgba(56,189,248,.3);color:var(--text)" onclick="showMateriTab(3,this)">Operasi Hitung</button> <button class="tab-btn btn px-3 py-1 rounded-xl text-xs font-bold" style="border:1px solid rgba(56,189,248,.3);color:var(--text)" onclick="showMateriTab(4,this)">Contoh Soal</button>
+     </div><!-- Tab 0: Pengertian -->
+     <div class="materi-tab flex-1 min-h-0" data-tab="0">
+      <div class="card p-4 glow h-full">
+       <h3 class="text-base font-black mb-2" style="color:var(--primary)">🔬 Apa itu Angka Penting?</h3>
+       <p class="mb-3 leading-relaxed text-sm">Angka penting (<em>significant figures</em>) adalah semua angka yang diperoleh dari hasil pengukuran, yang terdiri dari <strong style="color:var(--yellow)">angka pasti</strong> dan <strong style="color:var(--accent)">satu angka taksiran (terakhir)</strong>.</p>
+       <div class="card p-3 mb-3" style="background:rgba(56,189,248,.05);border-color:rgba(56,189,248,.2)">
+        <p class="text-xs font-bold mb-1" style="color:var(--yellow)">💡 Mengapa penting?</p>
+        <p class="text-xs opacity-80">Dalam sains, setiap pengukuran memiliki keterbatasan ketelitian. Angka penting menunjukkan seberapa teliti suatu pengukuran dilakukan. Semakin banyak angka penting, semakin teliti pengukuran tersebut.</p>
+       </div>
+       <div class="card p-3" style="background:rgba(244,114,182,.05);border-color:rgba(244,114,182,.2)">
+        <p class="text-xs font-bold mb-1" style="color:var(--accent)">🧪 Contoh di Lab</p>
+        <p class="text-xs opacity-80">Jika kamu mengukur panjang benda dengan penggaris dan mendapat <strong style="color:var(--primary);font-family:'JetBrains Mono',monospace">23,5 cm</strong>, maka angka <strong>2</strong> dan <strong>3</strong> adalah angka pasti, sedangkan <strong>5</strong> adalah angka taksiran. Jadi ada <strong style="color:var(--green)">3 angka penting</strong>.</p>
+       </div>
+      </div>
+     </div><!-- Tab 1: Aturan -->
+     <div class="materi-tab flex-1 min-h-0" data-tab="1" style="display:none">
+      <div class="card p-4 glow h-full">
+       <h3 class="text-base font-black mb-2" style="color:var(--primary)">📐 Aturan Menentukan Angka Penting</h3>
+       <div class="grid grid-cols-2 gap-2">
+        <div class="card p-3" style="border-left:3px solid var(--green)">
+         <p class="font-bold text-xs" style="color:var(--green)">Aturan 1</p>
+         <p class="text-xs">Semua angka <strong>bukan nol</strong> adalah angka penting.</p>
+         <p class="text-xs mt-1 opacity-60" style="font-family:'JetBrains Mono',monospace">3,45 → 3 AP | 126,8 → 4 AP</p>
+        </div>
+        <div class="card p-3" style="border-left:3px solid var(--yellow)">
+         <p class="font-bold text-xs" style="color:var(--yellow)">Aturan 2</p>
+         <p class="text-xs">Angka <strong>nol di antara</strong> angka bukan nol adalah AP.</p>
+         <p class="text-xs mt-1 opacity-60" style="font-family:'JetBrains Mono',monospace">5,03 → 3 AP | 10,07 → 4 AP</p>
+        </div>
+        <div class="card p-3" style="border-left:3px solid var(--accent)">
+         <p class="font-bold text-xs" style="color:var(--accent)">Aturan 3</p>
+         <p class="text-xs">Angka <strong>nol di belakang</strong> (dengan koma desimal) adalah AP.</p>
+         <p class="text-xs mt-1 opacity-60" style="font-family:'JetBrains Mono',monospace">2,50 → 3 AP | 8,100 → 4 AP</p>
+        </div>
+        <div class="card p-3" style="border-left:3px solid var(--primary)">
+         <p class="font-bold text-xs" style="color:var(--primary)">Aturan 4</p>
+         <p class="text-xs">Angka <strong>nol di depan</strong> angka bukan nol pertama <strong>BUKAN</strong> AP.</p>
+         <p class="text-xs mt-1 opacity-60" style="font-family:'JetBrains Mono',monospace">0,025 → 2 AP | 0,00340 → 3 AP</p>
+        </div>
+        <div class="card p-3 col-span-2" style="border-left:3px solid var(--red)">
+         <p class="font-bold text-xs" style="color:var(--red)">Aturan 5</p>
+         <p class="text-xs">Angka <strong>nol di belakang</strong> angka bukan nol (tanpa koma desimal) <strong>BUKAN</strong> AP.</p>
+         <p class="text-xs mt-1 opacity-60" style="font-family:'JetBrains Mono',monospace">2500 → 2 AP | 130 → 2 AP</p>
+        </div>
+       </div>
+      </div>
+     </div><!-- Tab 2: Nol -->
+     <div class="materi-tab flex-1 min-h-0" data-tab="2" style="display:none">
+      <div class="card p-4 glow h-full">
+       <h3 class="text-base font-black mb-2" style="color:var(--primary)">🔢 Peran Nol dalam Angka Penting</h3>
+       <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div class="card p-3" style="background:rgba(74,222,128,.05);border-color:rgba(74,222,128,.2)">
+         <p class="font-bold text-xs mb-1" style="color:var(--green)">✅ Nol yang TERMASUK AP</p>
+         <ul class="text-xs space-y-1 opacity-80">
+          <li>• Nol di antara angka bukan nol<br><span style="font-family:'JetBrains Mono',monospace;color:var(--primary)">3,05 → 3 AP</span></li>
+          <li>• Nol di akhir setelah koma<br><span style="font-family:'JetBrains Mono',monospace;color:var(--primary)">4,20 → 3 AP</span></li>
+          <li>• Nol di akhir bilangan bertitik desimal<br><span style="font-family:'JetBrains Mono',monospace;color:var(--primary)">100. → 3 AP</span></li>
+         </ul>
+        </div>
+        <div class="card p-3" style="background:rgba(251,113,133,.05);border-color:rgba(251,113,133,.2)">
+         <p class="font-bold text-xs mb-1" style="color:var(--red)">❌ Nol yang BUKAN AP</p>
+         <ul class="text-xs space-y-1 opacity-80">
+          <li>• Nol di depan angka pertama<br><span style="font-family:'JetBrains Mono',monospace;color:var(--accent)">0,0045 → 2 AP</span></li>
+          <li>• Nol di belakang tanpa koma<br><span style="font-family:'JetBrains Mono',monospace;color:var(--accent)">7200 → 2 AP</span></li>
+         </ul>
+        </div>
+       </div>
+      </div>
+     </div><!-- Tab 3: Operasi Hitung -->
+     <div class="materi-tab flex-1 min-h-0" data-tab="3" style="display:none">
+      <div class="card p-4 glow h-full">
+       <h3 class="text-base font-black mb-2" style="color:var(--primary)">➕➖✖️➗ Operasi Hitung</h3>
+       <div class="space-y-3">
+        <div class="card p-3" style="border-left:3px solid var(--green)">
+         <p class="font-bold text-sm mb-1" style="color:var(--green)">Penjumlahan &amp; Pengurangan</p>
+         <p class="text-xs mb-2">Hasil ditulis sesuai <strong>jumlah desimal paling sedikit</strong> dari bilangan yang dihitung.</p>
+         <div class="card p-2 text-xs" style="background:rgba(15,23,42,.5);font-family:'JetBrains Mono',monospace">
+          <p>12,<span style="color:var(--yellow)">1</span>1 + 3,<span style="color:var(--yellow)">2</span> = 15,31</p>
+          <p style="color:var(--green)">→ Dibulatkan: 15,3 (1 desimal)</p>
+         </div>
+        </div>
+        <div class="card p-3" style="border-left:3px solid var(--accent)">
+         <p class="font-bold text-sm mb-1" style="color:var(--accent)">Perkalian &amp; Pembagian</p>
+         <p class="text-xs mb-2">Hasil ditulis sesuai <strong>jumlah angka penting paling sedikit</strong> dari bilangan yang dihitung.</p>
+         <div class="card p-2 text-xs" style="background:rgba(15,23,42,.5);font-family:'JetBrains Mono',monospace">
+          <p>2,5 × 3,42 = 8,55</p>
+          <p style="color:var(--accent)">→ Dibulatkan: 8,6 (2 AP, ikut 2,5)</p>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div><!-- Tab 4: Contoh Soal -->
+     <div class="materi-tab flex-1 min-h-0" data-tab="4" style="display:none">
+      <div class="card p-4 glow h-full">
+       <h3 class="text-base font-black mb-2" style="color:var(--primary)">📝 Contoh Soal &amp; Pembahasan</h3>
+       <div class="grid grid-cols-2 gap-2">
+        <div class="card p-3">
+         <p class="font-bold text-xs mb-1" style="color:var(--yellow)">Soal 1</p>
+         <p class="text-xs mb-1">Tentukan jumlah AP dari <strong style="font-family:'JetBrains Mono',monospace;color:var(--primary)">0,00520</strong></p>
+         <div class="card p-2 text-xs" style="background:rgba(74,222,128,.05)">
+          <p style="color:var(--green)">✅ 3 angka penting (5, 2, 0)</p>
+          <p class="opacity-70 mt-1">Nol di depan bukan AP. Nol di belakang setelah koma = AP.</p>
+         </div>
+        </div>
+        <div class="card p-3">
+         <p class="font-bold text-xs mb-1" style="color:var(--yellow)">Soal 2</p>
+         <p class="text-xs mb-1">Hitung <strong style="font-family:'JetBrains Mono',monospace;color:var(--primary)">4,52 + 1,5</strong> dengan aturan AP</p>
+         <div class="card p-2 text-xs" style="background:rgba(74,222,128,.05)">
+          <p style="color:var(--green)">✅ Jawaban: 6,0</p>
+          <p class="opacity-70 mt-1">4,52 + 1,5 = 6,02 → 1 desimal = 6,0</p>
+         </div>
+        </div>
+        <div class="card p-3">
+         <p class="font-bold text-xs mb-1" style="color:var(--yellow)">Soal 3</p>
+         <p class="text-xs mb-1">Hitung <strong style="font-family:'JetBrains Mono',monospace;color:var(--primary)">3,2 × 1,45</strong> dengan aturan AP</p>
+         <div class="card p-2 text-xs" style="background:rgba(74,222,128,.05)">
+          <p style="color:var(--green)">✅ Jawaban: 4,6</p>
+          <p class="opacity-70 mt-1">3,2 × 1,45 = 4,64 → 2 AP = 4,6</p>
+         </div>
+        </div>
+        <div class="card p-3" style="border:1px solid rgba(56,189,248,.2);background:rgba(56,189,248,.05)">
+         <p class="font-bold text-xs mb-1" style="color:var(--primary)">🧪 Penerapan di Lab</p>
+         <p class="text-xs opacity-80">Massa (25,4 g) ÷ Volume (12 mL) = 2,1167 → <strong>2,1 g/mL</strong> (2 AP, ikut 12).</p>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </div>
+  </div><!-- ==================== PAGE: TATA CARA ==================== -->
+  <div id="page-tatacara" class="page">
+   <nav class="flex items-center justify-between px-6 py-3 shrink-0" style="background:var(--surface);border-bottom:1px solid rgba(56,189,248,.1)"><button onclick="navigateTo('menu')" class="btn flex items-center gap-2 text-sm" style="color:var(--primary)"><i data-lucide="arrow-left" style="width:16px;height:16px"></i> Menu</button> <span class="font-bold" style="color:var(--yellow)">📋 Tata Cara</span>
+    <div style="width:60px"></div>
+   </nav>
+   <div class="flex-1 min-h-0 overflow-hidden px-4 py-3">
+    <div class="max-w-3xl mx-auto h-full fade-in">
+     <h3 class="text-base font-black text-center mb-2" style="color:var(--yellow)">Panduan Penggunaan Lab Maya</h3>
+     <div class="grid grid-cols-2 gap-2">
+      <div class="step-card card p-3">
+       <span class="font-bold text-xs" style="color:var(--primary)">1.</span><span class="text-xs ml-2">Dari <strong>Menu Utama</strong>, klik tombol <strong>"Lab Maya"</strong> untuk masuk ke simulasi.</span>
+      </div>
+      <div class="step-card card p-3">
+       <span class="font-bold text-xs" style="color:var(--primary)">2.</span><span class="text-xs ml-2">Pilih jenis percobaan: <strong>Penggaris</strong>, <strong>Gelas Ukur</strong>, <strong>Termometer</strong>, atau <strong>Neraca</strong>.</span>
+      </div>
+      <div class="step-card card p-3">
+       <span class="font-bold text-xs" style="color:var(--primary)">3.</span><span class="text-xs ml-2">Amati hasil pengukuran yang ditampilkan pada alat ukur virtual.</span>
+      </div>
+      <div class="step-card card p-3">
+       <span class="font-bold text-xs" style="color:var(--primary)">4.</span><span class="text-xs ml-2">Tentukan <strong>jumlah angka penting</strong> dari hasil pengukuran, lalu ketik jawabanmu.</span>
+      </div>
+      <div class="step-card card p-3">
+       <span class="font-bold text-xs" style="color:var(--primary)">5.</span><span class="text-xs ml-2">Klik <strong>"Cek Jawaban"</strong> untuk memeriksa apakah jawabanmu benar.</span>
+      </div>
+      <div class="step-card card p-3">
+       <span class="font-bold text-xs" style="color:var(--primary)">6.</span><span class="text-xs ml-2">Baca <strong>analisis</strong> yang muncul untuk memahami penjelasan jawaban.</span>
+      </div>
+      <div class="step-card card p-3">
+       <span class="font-bold text-xs" style="color:var(--primary)">7.</span><span class="text-xs ml-2">Klik <strong>"Percobaan Berikutnya"</strong> untuk lanjut, atau <strong>"Reset"</strong> untuk mengulang.</span>
+      </div>
+      <div class="step-card card p-3">
+       <span class="font-bold text-xs" style="color:var(--primary)">8.</span><span class="text-xs ml-2">Setelah menyelesaikan percobaan, cek <strong>halaman Refleksi</strong> untuk menguji pemahaman.</span>
+      </div>
+     </div>
+     <div class="card p-3 mt-2" style="background:rgba(56,189,248,.05);border-color:rgba(56,189,248,.2)">
+      <p class="text-xs opacity-70">💡 Tips: Baca materi terlebih dahulu agar lebih mudah memahami simulasi!</p>
+     </div>
+    </div>
+   </div>
+  </div><!-- ==================== PAGE: TUJUAN PEMBELAJARAN ==================== -->
+  <div id="page-tujuan" class="page">
+   <nav class="flex items-center justify-between px-6 py-3 shrink-0" style="background:var(--surface);border-bottom:1px solid rgba(56,189,248,.1)"><button onclick="navigateTo('menu')" class="btn flex items-center gap-2 text-sm" style="color:var(--primary)"><i data-lucide="arrow-left" style="width:16px;height:16px"></i> Menu</button> <span class="font-bold" style="color:#a78bfa">🎯 Tujuan Pembelajaran</span>
+    <div style="width:60px"></div>
+   </nav>
+   <div class="flex-1 min-h-0 overflow-hidden px-4 py-3">
+    <div class="max-w-3xl mx-auto h-full fade-in flex flex-col">
+     <h3 class="text-base font-black text-center mb-1" style="color:#a78bfa">Capaian Pembelajaran Modul</h3>
+     <p class="text-xs text-center opacity-60 mb-2">Setelah menyelesaikan modul ini, peserta didik diharapkan mampu:</p>
+     <div class="grid grid-cols-2 gap-2 flex-1 min-h-0">
+      <div class="step-card card p-3 flex gap-2 items-start">
+       <span class="font-black text-sm shrink-0" style="color:#a78bfa;font-family:'JetBrains Mono',monospace">01</span>
+       <div><p class="text-xs font-bold mb-1">📐 Memahami Konsep Angka Penting</p><p class="text-xs opacity-70 leading-snug">Menjelaskan pengertian angka penting dan perannya dalam pengukuran ilmiah.</p></div>
+      </div>
+      <div class="step-card card p-3 flex gap-2 items-start">
+       <span class="font-black text-sm shrink-0" style="color:#a78bfa;font-family:'JetBrains Mono',monospace">02</span>
+       <div><p class="text-xs font-bold mb-1">🔢 Menerapkan Aturan Angka Penting</p><p class="text-xs opacity-70 leading-snug">Menerapkan aturan angka penting termasuk kasus khusus angka nol pada hasil pengukuran.</p></div>
+      </div>
+      <div class="step-card card p-3 flex gap-2 items-start">
+       <span class="font-black text-sm shrink-0" style="color:#a78bfa;font-family:'JetBrains Mono',monospace">03</span>
+       <div><p class="text-xs font-bold mb-1">➕ Melakukan Operasi Hitung</p><p class="text-xs opacity-70 leading-snug">Melakukan operasi penjumlahan, pengurangan, perkalian, dan pembagian sesuai aturan AP.</p></div>
+      </div>
+      <div class="step-card card p-3 flex gap-2 items-start">
+       <span class="font-black text-sm shrink-0" style="color:#a78bfa;font-family:'JetBrains Mono',monospace">04</span>
+       <div><p class="text-xs font-bold mb-1">📏 Menggunakan Alat Ukur</p><p class="text-xs opacity-70 leading-snug">Membaca hasil pengukuran penggaris, gelas ukur, termometer, dan neraca dengan tepat.</p></div>
+      </div>
+      <div class="step-card card p-3 flex gap-2 items-start">
+       <span class="font-black text-sm shrink-0" style="color:#a78bfa;font-family:'JetBrains Mono',monospace">05</span>
+       <div><p class="text-xs font-bold mb-1">🧪 Bereksperimen Virtual</p><p class="text-xs opacity-70 leading-snug">Melakukan simulasi pengukuran dan menentukan jumlah angka penting hasil percobaan.</p></div>
+      </div>
+      <div class="step-card card p-3 flex gap-2 items-start">
+       <span class="font-black text-sm shrink-0" style="color:#a78bfa;font-family:'JetBrains Mono',monospace">06</span>
+       <div><p class="text-xs font-bold mb-1">🎯 Mengembangkan Sikap Ilmiah</p><p class="text-xs opacity-70 leading-snug">Menumbuhkan ketelitian, kejujuran, dan ketepatan dalam pelaporan data ilmiah.</p></div>
+      </div>
+     </div>
+     <div class="card p-2 mt-2" style="background:rgba(167,139,250,.05);border-color:rgba(167,139,250,.2)">
+      <p class="text-xs opacity-70">💡 Tujuan ini akan tercapai dengan mengikuti alur: Materi → Tata Cara → Lab Maya → Refleksi</p>
+     </div>
+    </div>
+   </div>
+  </div><!-- ==================== PAGE: LAB MAYA ==================== -->
+  <div id="page-lab" class="page">
+   <nav class="flex items-center justify-between px-6 py-3 shrink-0" style="background:var(--surface);border-bottom:1px solid rgba(56,189,248,.1)"><button onclick="navigateTo('menu')" class="btn flex items-center gap-2 text-sm" style="color:var(--primary)"><i data-lucide="arrow-left" style="width:16px;height:16px"></i> Menu</button> <span class="font-bold" style="color:var(--accent)">🧪 Lab Maya</span>
+    <div class="flex gap-2 text-xs"><span id="lab-combo-display" style="color:var(--green);font-weight:bold"></span>
+    </div>
+   </nav>
+   <div class="flex-1 min-h-0 overflow-hidden px-4 py-3" style="background:linear-gradient(135deg,rgba(56,189,248,.03),rgba(244,114,182,.02))">
+    <div class="max-w-4xl mx-auto h-full fade-in flex flex-col">
+     <!-- Lab Header with Excitement -->
+     <div class="text-center mb-2">
+      <p class="text-xs opacity-50 tracking-wider">🔬 PETUALANGAN SAINS</p>
+      <h2 class="text-2xl font-black" id="lab-title-display" style="color:var(--primary)">Misi: Angka Penting</h2>
+      <p class="text-sm opacity-60 mt-1">Jelajahi keajaiban pengukuran presisi 🎯</p>
+     </div><!-- Challenge Selection or Active Challenge -->
+     <div id="lab-challenge-select" class="mb-3">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+       <button onclick="startChallenge(0)" class="btn card p-4 text-center glow hover:border-sky-400 group" style="transition:all .3s"> <p class="text-3xl mb-2 group-hover:scale-125 transition-transform">📏</p><p class="text-sm font-bold">Penggaris</p><p class="text-xs opacity-40 mt-1">3 misi</p></button> <button onclick="startChallenge(1)" class="btn card p-4 text-center glow hover:border-sky-400 group" style="transition:all .3s"> <p class="text-3xl mb-2 group-hover:scale-125 transition-transform">🧪</p><p class="text-sm font-bold">Gelas Ukur</p><p class="text-xs opacity-40 mt-1">3 misi</p></button> <button onclick="startChallenge(2)" class="btn card p-4 text-center glow hover:border-sky-400 group" style="transition:all .3s"> <p class="text-3xl mb-2 group-hover:scale-125 transition-transform">🌡️</p><p class="text-sm font-bold">Termometer</p><p class="text-xs opacity-40 mt-1">3 misi</p></button> <button onclick="startChallenge(3)" class="btn card p-4 text-center glow hover:border-sky-400 group" style="transition:all .3s"> <p class="text-3xl mb-2 group-hover:scale-125 transition-transform">⚖️</p><p class="text-sm font-bold">Neraca</p><p class="text-xs opacity-40 mt-1">3 misi</p></button>
+      </div>
+     </div><!-- Active Challenge Panel -->
+     <div id="lab-active-challenge" style="display:none">
+      <!-- Streak Counter -->
+      <div class="flex justify-between items-center mb-2">
+       <div class="card px-4 py-2" style="background:rgba(74,222,128,.1);border-color:rgba(74,222,128,.2)">
+        <p class="text-xs opacity-60">Combo Benar</p>
+        <p class="text-lg font-black" id="lab-streak" style="color:var(--green)">0</p>
+       </div>
+       <div class="flex gap-2" id="lab-progress"></div>
+       <div class="card px-4 py-2" style="background:rgba(56,189,248,.1);border-color:rgba(56,189,248,.2)">
+        <p class="text-xs opacity-60">Misi</p>
+        <p class="text-lg font-black" id="lab-mission" style="color:var(--primary)">1/3</p>
+       </div>
+      </div><!-- Lab Environment -->
+      <div class="card p-4 glow mb-3" style="background:linear-gradient(135deg,rgba(30,41,59,.8),rgba(15,23,42,.9))">
+       <!-- Tool Display Area -->
+       <div class="mb-3 min-h-0 flex items-center justify-center relative" style="min-height:120px">
+        <div id="lab-tool-display" class="w-full"></div><!-- Particle effects container -->
+        <div id="lab-particles" style="position:absolute;inset:0;pointer-events:none"></div>
+       </div><!-- Reading Display -->
+       <div id="lab-reading" class="text-center mb-2"></div><!-- Question with Animation -->
+       <div id="lab-question" class="card p-3 text-center mb-2" style="background:rgba(56,189,248,.08);border-color:rgba(56,189,248,.2);animation:pulse-glow 2s ease-in-out infinite"></div><!-- Input Area with Visual Feedback -->
+       <div id="lab-input-area" class="flex justify-center gap-2 mb-2 flex-wrap"></div><!-- Feedback Box with Animations -->
+       <div id="lab-feedback" class="max-w-md mx-auto mb-2"></div><!-- Analysis Box -->
+       <div id="lab-analysis" class="max-w-md mx-auto mb-2"></div><!-- Actions -->
+       <div id="lab-actions" class="flex justify-center gap-2 mt-2 flex-wrap"></div>
+      </div><!-- Quick Exit -->
+      <div class="text-center">
+       <button onclick="exitChallenge()" class="btn text-xs opacity-60 hover:opacity-100"><i data-lucide="x" style="width:12px;height:12px;display:inline;vertical-align:middle"></i> Kembali ke Pemilihan Alat</button>
+      </div>
+     </div>
+    </div>
+   </div>
+  </div><!-- ==================== PAGE: REFLEKSI ==================== -->
+  <div id="page-refleksi" class="page">
+   <nav class="flex items-center justify-between px-6 py-3 shrink-0" style="background:var(--surface);border-bottom:1px solid rgba(56,189,248,.1)"><button onclick="navigateTo('menu')" class="btn flex items-center gap-2 text-sm" style="color:var(--primary)"><i data-lucide="arrow-left" style="width:16px;height:16px"></i> Menu</button> <span class="font-bold" style="color:var(--green)">🧠 Refleksi</span>
+    <div style="width:60px"></div>
+   </nav>
+   <div class="flex-1 min-h-0 overflow-hidden px-4 py-3">
+    <div class="max-w-2xl mx-auto h-full fade-in">
+     <div id="refleksi-content" class="h-full"></div>
+    </div>
+   </div>
+  </div>
+  <script>
+// ==================== AUDIO ENGINE ====================
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx;
+function ensureAudio(){if(!audioCtx)audioCtx=new AudioCtx()}
+function playTone(freq,dur,type='sine',vol=0.12){
+  try{ensureAudio();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.value=freq;g.gain.value=vol;g.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+dur);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+dur)}catch(e){}
+}
+function sfxClick(){playTone(800,.08,'sine',0.08)}
+function sfxNav(){playTone(600,.1,'triangle',0.1);setTimeout(()=>playTone(900,.1,'triangle',0.08),80)}
+function sfxCorrect(){playTone(523,.12,'sine',0.1);setTimeout(()=>playTone(659,.12,'sine',0.1),100);setTimeout(()=>playTone(784,.2,'sine',0.1),200)}
+function sfxWrong(){playTone(300,.2,'sawtooth',0.07);setTimeout(()=>playTone(250,.25,'sawtooth',0.06),150)}
+function sfxStart(){playTone(440,.1,'triangle',0.1);setTimeout(()=>playTone(554,.1,'triangle',0.1),80);setTimeout(()=>playTone(659,.15,'triangle',0.1),160)}
+function sfxComplete(){[523,587,659,784].forEach((f,i)=>setTimeout(()=>playTone(f,.2,'sine',0.1),i*120))}
+
+// ==================== PARTICLE EFFECTS ====================
+function createOpeningParticles(count=15){
+  const container=document.getElementById('opening-particles');
+  if(!container)return;
+  for(let i=0;i<count;i++){
+    const particle=document.createElement('div');
+    const icons=['✨','⭐','🌟','💫','🔬','🧪','📏','⚗️'];
+    particle.textContent=icons[Math.floor(Math.random()*icons.length)];
+    const size=8+Math.random()*16;
+    particle.style.cssText=`
+      position:absolute;
+      left:${Math.random()*100}%;
+      top:${Math.random()*100}%;
+      font-size:${size}px;
+      opacity:0.8;
+      pointer-events:none;
+      animation:bounce-pop .8s ease-out forwards;
+      animation-delay:${i*0.05}s;
+    `;
+    container.appendChild(particle);
+    setTimeout(()=>particle.remove(),1000);
+  }
+}
+
+function createMenuParticles(){
+  const container=document.getElementById('menu-particles');
+  if(!container||container.children.length>30)return;
+  const particle=document.createElement('div');
+  const icons=['✨','🔬','📖','🧠','🎯'];
+  particle.textContent=icons[Math.floor(Math.random()*icons.length)];
+  particle.style.cssText=`
+    position:absolute;
+    left:${Math.random()*100}%;
+    top:-10%;
+    font-size:${12+Math.random()*10}px;
+    opacity:0.4;
+    pointer-events:none;
+    animation:float ${3+Math.random()*2}s ease-in forwards;
+  `;
+  container.appendChild(particle);
+  setTimeout(()=>particle.remove(),5500);
+}
+
+// Create particles periodically on menu
+document.addEventListener('DOMContentLoaded',()=>{setInterval(createMenuParticles,800)});
+
+// ==================== NAVIGATION ====================
+function navigateTo(id){
+  sfxNav();
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const page=document.getElementById('page-'+id);
+  if(page){page.classList.add('active');page.querySelector('.fade-in')&&page.querySelector('.fade-in').style}
+  if(id==='lab')initLab();
+  if(id==='refleksi')initRefleksi();
+  lucide.createIcons();
+}
+
+// ==================== MATERI TABS ====================
+function showMateriTab(idx,btn){
+  sfxClick();
+  document.querySelectorAll('.materi-tab').forEach(t=>{t.style.display='none';t.style.flex=''});
+  document.querySelectorAll('#page-materi .tab-btn').forEach(b=>{b.classList.remove('active');b.style.color='var(--text)'});
+  const tab=document.querySelector(`.materi-tab[data-tab="${idx}"]`);
+  if(tab){tab.style.display='flex';tab.style.flexDirection='column'}
+  if(btn){btn.classList.add('active');btn.style.color=''}
+}
+
+// ==================== LAB MAYA ENGINE (ENHANCED) ====================
+const labExperiments = [
+  // Penggaris experiments
+  [
+    {tool:'ruler',value:'7,35',reading:'7,35 cm',ap:3,rule:'Semua angka bukan nol adalah AP. Angka: 7, 3, 5 → 3 AP. ✓',story:'Mengukur panjang sebuah kunci...'},
+    {tool:'ruler',value:'12,0',reading:'12,0 cm',ap:3,rule:'Nol di belakang koma desimal termasuk AP. Angka: 1, 2, 0 → 3 AP. ✓',story:'Mengukur panjang penggaris plastik...'},
+    {tool:'ruler',value:'0,85',reading:'0,85 cm',ap:2,rule:'Nol di depan angka bukan nol pertama BUKAN AP. Angka penting: 8, 5 → 2 AP. ✓',story:'Mengukur ketebalan kertas tipis...'},
+  ],
+  // Gelas Ukur
+  [
+    {tool:'beaker',value:'45,5',reading:'45,5 mL',ap:3,rule:'Semua angka bukan nol adalah AP. Angka: 4, 5, 5 → 3 AP. ✓',story:'Mengukur volume air untuk eksperimen...',level:45.5},
+    {tool:'beaker',value:'100,0',reading:'100,0 mL',ap:4,rule:'Nol di antara angka bukan nol adalah AP, dan nol di belakang koma juga AP. Angka: 1, 0, 0, 0 → 4 AP. ✓',story:'Gelas ukur penuh dengan cairan.',level:100},
+    {tool:'beaker',value:'0,050',reading:'0,050 mL',ap:2,rule:'Nol di depan BUKAN AP. Nol di akhir setelah koma = AP. Angka penting: 5, 0 → 2 AP. ✓',story:'Mengukur tetesan minyak esensial...',level:5},
+  ],
+  // Termometer
+  [
+    {tool:'thermo',value:'36,5',reading:'36,5 °C',ap:3,rule:'Semua angka bukan nol adalah AP. Angka: 3, 6, 5 → 3 AP. ✓',story:'Mengukur suhu tubuh normal...',level:36.5},
+    {tool:'thermo',value:'100,0',reading:'100,0 °C',ap:4,rule:'Nol di antara & di akhir setelah koma = AP. Angka: 1, 0, 0, 0 → 4 AP. ✓',story:'Air sedang mendidih di lab...',level:100},
+    {tool:'thermo',value:'0,30',reading:'0,30 °C',ap:2,rule:'Nol di depan bukan AP. Nol di akhir setelah koma = AP. Angka penting: 3, 0 → 2 AP. ✓',story:'Suhu refrigerator labatorium...',level:3},
+  ],
+  // Neraca
+  [
+    {tool:'neraca',value:'25,40',reading:'25,40 g',ap:4,rule:'Nol di akhir setelah koma = AP. Angka: 2, 5, 4, 0 → 4 AP. ✓',story:'Menimbang sampel kristal...'},
+    {tool:'neraca',value:'3,05',reading:'3,05 g',ap:3,rule:'Nol di antara angka bukan nol = AP. Angka: 3, 0, 5 → 3 AP. ✓',story:'Menimbang biji-bijian kecil...'},
+    {tool:'neraca',value:'0,0120',reading:'0,0120 g',ap:3,rule:'Nol di depan bukan AP. Nol di akhir = AP. Angka penting: 1, 2, 0 → 3 AP. ✓',story:'Menimbang mikroorganisme...'},
+  ]
+];
+
+let currentToolIdx=0, currentExpIdx=0, labAnswered=false, labScores=[[],[],[],[]];
+let labStreak=0, labTotalCorrect=0;
+
+function startChallenge(toolIdx){
+  sfxStart();
+  currentToolIdx=toolIdx;
+  currentExpIdx=0;
+  labAnswered=false;
+  labStreak=0;
+  labScores[toolIdx]=[];
+  document.getElementById('lab-challenge-select').style.display='none';
+  document.getElementById('lab-active-challenge').style.display='flex';
+  renderLabExperiment();
+}
+
+function exitChallenge(){
+  sfxClick();
+  currentExpIdx=0;
+  labAnswered=false;
+  document.getElementById('lab-challenge-select').style.display='flex';
+  document.getElementById('lab-active-challenge').style.display='none';
+  document.getElementById('lab-feedback').innerHTML='';
+  document.getElementById('lab-analysis').innerHTML='';
+}
+
+function selectTool(idx){
+  sfxClick();currentToolIdx=idx;currentExpIdx=0;labAnswered=false;
+  document.querySelectorAll('#page-lab .tab-btn').forEach((b,i)=>{
+    b.classList.toggle('active',i===idx);
+    b.style.color=i===idx?'':'var(--text)';
+  });
+  renderLabExperiment();
+}
+
+function initLab(){renderLabExperiment()}
+
+function renderLabExperiment(){
+  const exps=labExperiments[currentToolIdx];
+  const exp=exps[currentExpIdx];
+  labAnswered=false;
+
+  // Update mission counter
+  document.getElementById('lab-mission').textContent=`${currentExpIdx+1}/3`;
+  document.getElementById('lab-streak').textContent=labStreak;
+  document.getElementById('lab-combo-display').textContent=labStreak>0?`🔥 ${labStreak} combo`:'';
+
+  // Progress dots
+  const prog=document.getElementById('lab-progress');
+  prog.innerHTML=exps.map((_,i)=>{
+    const done=labScores[currentToolIdx][i]!==undefined;
+    const cur=i===currentExpIdx;
+    return `<div class="progress-dot ${done?'done':''} ${cur?'current':''}"></div>`;
+  }).join('');
+
+  // Tool Display with Enhanced Visuals
+  const display=document.getElementById('lab-tool-display');
+  let toolHTML='';
+  if(exp.tool==='ruler') toolHTML=renderRulerEnhanced(parseFloat(exp.value.replace(',','.')));
+  else if(exp.tool==='beaker') toolHTML=renderBeakerEnhanced(exp.level||50);
+  else if(exp.tool==='thermo') toolHTML=renderThermoEnhanced(exp.level||37);
+  else toolHTML=renderNeracaEnhanced(exp.value);
+  
+  display.innerHTML=toolHTML;
+
+  // Story/Context
+  document.getElementById('lab-reading').innerHTML=`
+    <div style="text-align:center;margin-bottom:12px">
+      <p class="text-xs opacity-50 mb-2">📖 ${exp.story}</p>
+      <div class="card inline-block px-6 py-3" style="background:linear-gradient(135deg,rgba(56,189,248,.15),rgba(244,114,182,.08));border-color:rgba(56,189,248,.2)">
+        <p class="text-xs opacity-60 mb-1">HASIL PENGUKURAN</p>
+        <p class="text-3xl font-black" style="color:var(--primary);font-family:'JetBrains Mono',monospace;text-shadow:0 0 10px rgba(56,189,248,.3)">${exp.reading}</p>
+      </div>
+    </div>`;
+
+  // Question with emphasis
+  document.getElementById('lab-question').innerHTML=`
+    <p class="text-sm mb-1 opacity-70">Tantangan: Hitung angka penting →</p>
+    <p class="font-black text-lg">Berapa jumlah angka penting dari <span style="color:var(--primary);font-family:'JetBrains Mono',monospace">${exp.reading}</span>?</p>`;
+
+  // Input with creative styling
+  document.getElementById('lab-input-area').innerHTML=`
+    <div class="flex gap-2 items-center">
+      <div class="card px-4 py-2" style="background:rgba(56,189,248,.1);border:2px solid rgba(56,189,248,.2);border-radius:12px">
+        <p class="text-xs opacity-60">Jawabanmu</p>
+        <input type="number" id="lab-answer" min="1" max="10" placeholder="?" style="width:70px;text-align:center;font-size:24px;font-weight:900;background:transparent;border:none;color:var(--primary)" onkeydown="if(event.key==='Enter'){event.preventDefault();checkLabAnswer()}">
+      </div>
+      <button class="btn px-6 py-3 rounded-xl font-black text-sm glow" style="background:linear-gradient(135deg,var(--primary),var(--accent));color:#0f172a;text-shadow:0 1px 2px rgba(0,0,0,.2)" onclick="checkLabAnswer()">
+        <i data-lucide="check" style="width:16px;height:16px;display:inline;vertical-align:middle;margin-right:4px"></i>CEK
+      </button>
+    </div>`;
+
+  // Clear feedback & actions
+  document.getElementById('lab-feedback').innerHTML='';
+  document.getElementById('lab-analysis').innerHTML='';
+  document.getElementById('lab-actions').innerHTML='';
+
+  setTimeout(()=>{const inp=document.getElementById('lab-answer');if(inp)inp.focus()},100);
+  lucide.createIcons();
+  
+  // Particle effect on load
+  createParticleEffect(3);
+}
+
+function checkLabAnswer(){
+  if(labAnswered)return;
+  const inp=document.getElementById('lab-answer');
+  const ans=parseInt(inp.value);
+  const exp=labExperiments[currentToolIdx][currentExpIdx];
+  if(isNaN(ans)){sfxClick();return;}
+  labAnswered=true;
+  const correct=ans===exp.ap;
+  labScores[currentToolIdx][currentExpIdx]=correct;
+  
+  if(correct){
+    sfxCorrect();
+    labStreak++;
+    labTotalCorrect++;
+    createParticleEffect(8);
+  }else{
+    sfxWrong();
+    labStreak=0;
+  }
+
+  // Animated feedback
+  const fb=document.getElementById('lab-feedback');
+  fb.innerHTML=`
+    <div class="card p-4 fade-in" style="background:${correct?'rgba(74,222,128,.1)':'rgba(251,113,133,.1)'};border:2px solid ${correct?'rgba(74,222,128,.3)':'rgba(251,113,133,.3)'}">
+      <p class="font-black text-lg mb-1" style="color:${correct?'var(--green)':'var(--red)'}">${correct?'✅ BENAR!':'❌ KURANG TEPAT'}</p>
+      <p class="text-sm opacity-80">Jawabanmu: <span style="font-family:'JetBrains Mono',monospace;color:var(--accent);font-weight:bold">${ans}</span> | Jawaban benar: <span style="font-family:'JetBrains Mono',monospace;color:${correct?'var(--green)':'var(--yellow)'}; font-weight:bold">${exp.ap} AP</span></p>
+    </div>`;
+
+  // Enhanced analysis
+  document.getElementById('lab-analysis').innerHTML=`
+    <div class="card p-4 fade-in" style="background:rgba(56,189,248,.08);border:1px solid rgba(56,189,248,.2)">
+      <p class="text-xs font-black mb-2 tracking-wide" style="color:var(--yellow)">📚 PENJELASAN DETAIL</p>
+      <p class="text-sm opacity-85">${exp.rule}</p>
+    </div>`;
+
+  // Update progress dots
+  const prog=document.getElementById('lab-progress');
+  const exps=labExperiments[currentToolIdx];
+  prog.innerHTML=exps.map((_,i)=>{
+    const done=labScores[currentToolIdx][i]!==undefined;
+    const cur=i===currentExpIdx;
+    return `<div class="progress-dot ${done?'done':''} ${cur?'current':''}"></div>`;
+  }).join('');
+
+  // Streak display update
+  document.getElementById('lab-streak').textContent=labStreak;
+  document.getElementById('lab-combo-display').textContent=labStreak>0?`🔥 ${labStreak} combo`:'';
+
+  // Actions
+  const acts=document.getElementById('lab-actions');
+  const hasNext=currentExpIdx<exps.length-1;
+  acts.innerHTML=`
+    <button class="btn px-5 py-2 rounded-xl font-bold text-sm" style="background:rgba(226,232,240,.1);color:var(--text);border:1px solid rgba(226,232,240,.15)" onclick="resetLabExp()">
+      <i data-lucide="rotate-ccw" style="width:14px;height:14px;display:inline;vertical-align:middle;margin-right:4px"></i>Reset
+    </button>
+    ${hasNext?`<button class="btn px-5 py-2 rounded-xl font-bold text-sm glow" style="background:var(--primary);color:#0f172a" onclick="nextLabExp()">
+      <i data-lucide="arrow-right" style="width:14px;height:14px;display:inline;vertical-align:middle;margin-right:4px"></i>Misi Berikutnya
+    </button>`:`<button class="btn px-5 py-2 rounded-xl font-bold text-sm glow" style="background:var(--green);color:#0f172a" onclick="sfxComplete();showLabSummary()">
+      <i data-lucide="star" style="width:14px;height:14px;display:inline;vertical-align:middle;margin-right:4px"></i>Lihat Hasil
+    </button>`}`;
+  lucide.createIcons();
+}
+
+function resetLabExp(){sfxClick();labScores[currentToolIdx][currentExpIdx]=undefined;labStreak=0;renderLabExperiment()}
+function nextLabExp(){sfxStart();currentExpIdx++;renderLabExperiment()}
+
+function showLabSummary(){
+  const scores=labScores[currentToolIdx];
+  const total=scores.length;
+  const correct=scores.filter(s=>s===true).length;
+  const tools=['Penggaris','Gelas Ukur','Termometer','Neraca'];
+  const streak=labTotalCorrect;
+  
+  document.getElementById('lab-tool-display').innerHTML='';
+  document.getElementById('lab-reading').innerHTML='';
+  document.getElementById('lab-question').innerHTML='';
+  document.getElementById('lab-input-area').innerHTML='';
+  document.getElementById('lab-analysis').innerHTML='';
+  document.getElementById('lab-feedback').innerHTML=`
+    <div class="text-center py-6">
+      <p class="text-6xl mb-3 animate-bounce">${correct===total?'🏆':correct>=2?'🌟':'💪'}</p>
+      <h3 class="text-2xl font-black mb-2" style="color:${correct===total?'var(--green)':correct>=2?'var(--yellow)':'var(--accent)'}">${correct===total?'SEMPURNA!':correct>=2?'LUAR BIASA!':'TERUS SEMANGAT!'}</h3>
+      <div class="card inline-block px-6 py-3 mt-3" style="background:rgba(56,189,248,.1);border:2px solid rgba(56,189,248,.2)">
+        <p class="text-xs opacity-60 mb-1">HASIL</p>
+        <p class="text-3xl font-black" style="color:var(--primary)">${correct}/${total}</p>
+      </div>
+      <p class="text-sm opacity-70 mt-4">${tools[currentToolIdx]} - ${correct===total?'Penguasaan sempurna!':correct>=2?'Sudah bagus, tingkatkan lagi!':'Jangan menyerah, coba lagi!'}</p>
+      ${streak>0?`<p class="text-sm mt-2" style="color:var(--green)"><strong>🔥 Total Combo Benar: ${streak}</strong></p>`:''}
+    </div>`;
+  document.getElementById('lab-actions').innerHTML=`
+    <button class="btn px-5 py-2 rounded-xl font-bold text-sm glow" style="background:var(--primary);color:#0f172a" onclick="currentExpIdx=0;labScores[currentToolIdx]=[];labStreak=0;renderLabExperiment();sfxStart()">
+      <i data-lucide="refresh-cw" style="width:14px;height:14px;display:inline;vertical-align:middle;margin-right:4px"></i>Ulang ${tools[currentToolIdx]}
+    </button>
+    <button class="btn px-5 py-2 rounded-xl font-bold text-sm" style="background:rgba(226,232,240,.1);color:var(--text);border:1px solid rgba(226,232,240,.15)" onclick="exitChallenge()">
+      <i data-lucide="chevron-up" style="width:14px;height:14px;display:inline;vertical-align:middle;margin-right:4px"></i>Kembali Pilih
+    </button>`;
+}
+
+// ==================== ENHANCED TOOL RENDERERS ====================
+function renderRulerEnhanced(val){
+  const maxCm=15;
+  let html=`<div class="text-center"><p class="text-xs opacity-40 mb-3 font-bold tracking-wide">📏 PENGGARIS PRESISI (cm)</p>
+  <div style="position:relative;max-width:600px;margin:0 auto">
+    <div class="ruler-container glow-pulse" style="position:relative;height:100px;background:linear-gradient(to bottom,#fbbf24,#f59e0b,#d97706);border-radius:12px;overflow:hidden;box-shadow:0 8px 32px rgba(251,191,36,.2)">`;
+  for(let i=0;i<=maxCm;i++){
+    const pct=(i/maxCm)*100;
+    const height=i%5===0?'60%':i%1===0?'40%':'20%';
+    const color=i%5===0?'rgba(0,0,0,.9)':'rgba(0,0,0,.6)';
+    html+=`<div class="ruler-mark" style="left:${pct}%;height:${height};background:${color}"></div>`;
+    if(i%5===0)html+=`<div class="ruler-num" style="left:calc(${pct}% - 8px);top:8px;font-size:11px;color:#0f172a;font-weight:900">${i}</div>`;
+  }
+  const arrowPct=(val/maxCm)*100;
+  html+=`<div style="position:absolute;left:${arrowPct}%;top:-15px;transform:translateX(-50%);">
+    <div style="width:3px;height:35px;background:var(--accent);margin:0 auto;box-shadow:0 0 8px rgba(244,114,182,.6)"></div>
+    <div style="width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:8px solid var(--accent);margin:0 auto;filter:drop-shadow(0 0 4px rgba(244,114,182,.5))"></div>
+    <p style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--accent);font-weight:900;margin-top:2px;white-space:nowrap">${val.toFixed(2)}</p>
+  </div>`;
+  html+=`</div></div>`;
+  return html;
+}
+
+function renderBeakerEnhanced(level){
+  const maxML=150;const pct=Math.min((level/maxML)*100,95);
+  let html=`<div class="text-center"><p class="text-xs opacity-40 mb-3 font-bold tracking-wide">🧪 GELAS UKUR (mL)</p>
+  <div style="position:relative;display:inline-block;filter:drop-shadow(0 4px 16px rgba(56,189,248,.2))">
+    <div class="beaker glow-pulse" style="border-width:4px">
+      <div class="beaker-liquid" style="height:${pct}%;background:linear-gradient(to top,rgba(56,189,248,.8),rgba(56,189,248,.3));box-shadow:inset 0 2px 8px rgba(0,0,0,.3)"></div>`;
+  for(let m=0;m<=maxML;m+=30){
+    const markPct=(m/maxML)*100;
+    html+=`<div class="beaker-line" style="bottom:${markPct}%;background:rgba(226,232,240,.6)"></div>
+    <div class="beaker-mark" style="bottom:calc(${markPct}% - 6px);left:130px;font-weight:700;color:var(--primary)">${m}</div>`;
+  }
+  html+=`</div>
+  <div style="position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);text-align:center">
+    <p style="font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:900;color:var(--primary)">${level.toFixed(1)} mL</p>
+  </div>
+  </div></div>`;
+  return html;
+}
+
+function renderThermoEnhanced(level){
+  const min=0,max=110;const pct=Math.min(((level-min)/(max-min))*100,95);
+  let html=`<div class="text-center"><p class="text-xs opacity-40 mb-3 font-bold tracking-wide">🌡️ TERMOMETER DIGITAL (°C)</p>
+  <div style="position:relative;display:inline-block;margin:0 auto">
+    <div class="thermo glow-pulse" style="border-width:3px;box-shadow:0 0 20px rgba(251,113,133,.3)">
+      <div class="thermo-fill" style="height:${pct}%;box-shadow:inset 0 2px 8px rgba(0,0,0,.2)"></div>`;
+  for(let t=0;t<=100;t+=10){
+    const markPct=((t-min)/(max-min))*100;
+    html+=`<div class="thermo-mark" style="bottom:calc(${markPct}% - 6px);left:45px;font-size:9px;font-weight:700;color:var(--text)">${t}°</div>`;
+  }
+  html+=`</div>
+    <div style="width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,#fb7185,#f472b6);margin:-10px auto 0;border:4px solid rgba(226,232,240,.4);box-shadow:0 0 20px rgba(244,114,182,.4);display:flex;align-items:center;justify-content:center">
+      <p style="font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:900;color:#fff;text-shadow:0 2px 4px rgba(0,0,0,.3)">${level.toFixed(1)}°</p>
+    </div>
+  </div></div>`;
+  return html;
+}
+
+function renderNeracaEnhanced(val){
+  return `<div class="text-center"><p class="text-xs opacity-40 mb-3 font-bold tracking-wide">⚖️ NERACA DIGITAL PRESISI</p>
+  <div class="card glow-pulse" style="background:linear-gradient(135deg,#1e293b,#0f172a);border:3px solid rgba(56,189,248,.3);border-radius:20px;padding:24px;display:inline-block;box-shadow:0 0 30px rgba(56,189,248,.2)">
+    <div style="background:linear-gradient(to bottom,#000,#1a1a2e);border-radius:14px;padding:20px 40px;border:2px solid rgba(56,189,248,.2);min-width:200px;box-shadow:inset 0 4px 12px rgba(0,0,0,.8)">
+      <p style="font-family:'JetBrains Mono',monospace;font-size:36px;font-weight:900;color:var(--green);text-shadow:0 0 15px rgba(74,222,128,.6);letter-spacing:2px">${val} g</p>
+      <p style="font-size:10px;color:rgba(226,232,240,.3);margin-top:8px;letter-spacing:3px;font-weight:700">⚙️ PRECISION SCALE</p>
+    </div>
+  </div></div>`;
+}
+
+function createParticleEffect(count=5){
+  const container=document.getElementById('lab-particles');
+  if(!container)return;
+  for(let i=0;i<count;i++){
+    const particle=document.createElement('div');
+    const emoji=['✨','⭐','🌟','💫','✅'][Math.floor(Math.random()*5)];
+    particle.textContent=emoji;
+    particle.style.cssText=`
+      position:absolute;
+      left:${Math.random()*100}%;
+      top:${Math.random()*100}%;
+      font-size:${12+Math.random()*12}px;
+      opacity:1;
+      pointer-events:none;
+      animation:bounce-pop .6s ease-out forwards;
+      animation-delay:${i*0.05}s;
+    `;
+    container.appendChild(particle);
+    setTimeout(()=>particle.remove(),800);
+  }
+}
+
+// ==================== REFLEKSI ====================
+const refleksiQuestions=[
+  {q:'Berapa jumlah angka penting dari 0,00340?',opts:['2','3','4','5'],correct:1,explain:'Nol di depan bukan AP. Angka penting: 3, 4, 0. Nol terakhir setelah koma = AP. Total = 3 AP.'},
+  {q:'Hasil 2,51 + 1,3 menurut aturan AP adalah...',opts:['3,81','3,8','3,810','4,0'],correct:1,explain:'2,51 + 1,3 = 3,81. Desimal paling sedikit = 1 (dari 1,3). Dibulatkan → 3,8.'},
+  {q:'Berapa AP dari angka 5,00?',opts:['1','2','3','4'],correct:2,explain:'Nol di belakang setelah koma = AP. Angka penting: 5, 0, 0 → 3 AP.'},
+  {q:'Hasil 4,0 × 2,15 menurut aturan AP adalah...',opts:['8,600','8,60','8,6','9,0'],correct:2,explain:'4,0 × 2,15 = 8,60. AP paling sedikit = 2 (dari 4,0). Dibulatkan ke 2 AP → 8,6.'},
+  {q:'Berapa AP dari 10200?',opts:['3','4','5','2'],correct:0,explain:'Tanpa koma desimal, nol di akhir bukan AP. Angka penting: 1, 0, 2 → 3 AP. (Nol di antara = AP).'},
+];
+
+let refleksiIdx=0,refleksiScore=0,refleksiAnswered=false;
+
+function initRefleksi(){
+  refleksiIdx=0;refleksiScore=0;refleksiAnswered=false;
+  renderRefleksiQ();
+}
+
+function renderRefleksiQ(){
+  refleksiAnswered=false;
+  const c=document.getElementById('refleksi-content');
+  if(refleksiIdx>=refleksiQuestions.length){
+    sfxComplete();
+    const pct=Math.round((refleksiScore/refleksiQuestions.length)*100);
+    c.innerHTML=`
+      <div class="card p-8 text-center glow fade-in">
+        <p class="text-5xl mb-4">${pct>=80?'🏆':pct>=60?'⭐':'💪'}</p>
+        <h3 class="text-2xl font-black mb-2" style="color:${pct>=80?'var(--green)':pct>=60?'var(--yellow)':'var(--accent)'}">
+          ${pct>=80?'Luar Biasa!':pct>=60?'Bagus!':'Tetap Semangat!'}
+        </h3>
+        <p class="text-lg font-bold mb-1">Skor: ${refleksiScore}/${refleksiQuestions.length}</p>
+        <p class="text-sm opacity-60 mb-6">${pct>=80?'Kamu sudah sangat memahami aturan angka penting!':pct>=60?'Pemahaman cukup baik, terus berlatih ya!':'Coba pelajari materinya lagi, lalu ulangi refleksi ini.'}</p>
+        <div class="flex justify-center gap-3">
+          <button class="btn px-6 py-2 rounded-xl font-bold" style="background:var(--primary);color:#0f172a" onclick="initRefleksi();sfxStart()">Ulangi Refleksi</button>
+          <button class="btn px-6 py-2 rounded-xl font-bold" style="background:rgba(226,232,240,.1);color:var(--text);border:1px solid rgba(226,232,240,.15)" onclick="navigateTo('menu')">Kembali ke Menu</button>
+        </div>
+      </div>`;
+    return;
+  }
+  const q=refleksiQuestions[refleksiIdx];
+  c.innerHTML=`
+    <div class="fade-in">
+      <div class="flex justify-between items-center mb-4">
+        <span class="text-sm font-bold" style="color:var(--primary)">Soal ${refleksiIdx+1}/${refleksiQuestions.length}</span>
+        <span class="text-sm font-bold" style="color:var(--green)">Skor: ${refleksiScore}</span>
+      </div>
+      <div class="card p-4 glow mb-2">
+        <p class="font-bold text-base mb-3">${q.q}</p>
+        <div class="space-y-2" id="refleksi-opts">
+          ${q.opts.map((o,i)=>`
+            <button onclick="checkRefleksi(${i})" class="btn w-full text-left card p-3 hover:border-sky-400 transition-all refleksi-opt" data-idx="${i}" style="font-family:'JetBrains Mono',monospace">
+              <span class="font-bold mr-2" style="color:var(--primary)">${'ABCD'[i]}.</span> ${o}
+            </button>`).join('')}
+        </div>
+      </div>
+      <div id="refleksi-feedback"></div>
+      <div id="refleksi-next" class="text-center mt-2"></div>
+    </div>`;
+}
+
+function checkRefleksi(idx){
+  if(refleksiAnswered)return;
+  refleksiAnswered=true;
+  const q=refleksiQuestions[refleksiIdx];
+  const correct=idx===q.correct;
+  if(correct){refleksiScore++;sfxCorrect()}else sfxWrong();
+
+  document.querySelectorAll('.refleksi-opt').forEach((b,i)=>{
+    if(i===q.correct)b.style.borderColor='var(--green)';
+    if(i===idx&&!correct)b.style.borderColor='var(--red)';
+    b.style.pointerEvents='none';
+  });
+
+  document.getElementById('refleksi-feedback').innerHTML=`
+    <div class="feedback-box ${correct?'feedback-correct':'feedback-wrong'}" style="padding:10px 14px;margin-top:8px;">
+      ${correct?'🎉 Benar!':'❌ Kurang tepat.'} Jawaban: ${'ABCD'[q.correct]}. ${q.opts[q.correct]}
+    </div>
+    <div class="card p-3 mt-2" style="background:rgba(56,189,248,.05);border-color:rgba(56,189,248,.15)">
+      <p class="text-xs font-bold mb-1" style="color:var(--yellow)">📖 Penjelasan:</p>
+      <p class="text-xs opacity-80">${q.explain}</p>
+    </div>`;
+
+  document.getElementById('refleksi-next').innerHTML=refleksiIdx<refleksiQuestions.length-1?
+    `<button class="btn px-6 py-2 rounded-xl font-bold" style="background:var(--primary);color:#0f172a" onclick="refleksiIdx++;renderRefleksiQ();sfxClick()">Soal Berikutnya →</button>`:
+    `<button class="btn px-6 py-2 rounded-xl font-bold" style="background:var(--green);color:#0f172a" onclick="refleksiIdx++;renderRefleksiQ()">Lihat Hasil ✨</button>`;
+}
+
+// ==================== ELEMENT SDK ====================
+const defaultConfig={
+  app_title:'Lab Maya Angka Penting',
+  subtitle:'Interdisipliner IPA',
+  background_color:'#0f172a',
+  surface_color:'#1e293b',
+  primary_color:'#38bdf8',
+  text_color:'#e2e8f0',
+  accent_color:'#f472b6',
+  font_family:'Nunito',
+  font_size:16
+};
+
+function applyConfig(cfg){
+  const bg=cfg.background_color||defaultConfig.background_color;
+  const sf=cfg.surface_color||defaultConfig.surface_color;
+  const pr=cfg.primary_color||defaultConfig.primary_color;
+  const tx=cfg.text_color||defaultConfig.text_color;
+  const ac=cfg.accent_color||defaultConfig.accent_color;
+  const ff=cfg.font_family||defaultConfig.font_family;
+  const fs=cfg.font_size||defaultConfig.font_size;
+
+  document.documentElement.style.setProperty('--bg',bg);
+  document.documentElement.style.setProperty('--surface',sf);
+  document.documentElement.style.setProperty('--primary',pr);
+  document.documentElement.style.setProperty('--text',tx);
+  document.documentElement.style.setProperty('--accent',ac);
+  document.body.style.fontFamily=`${ff},Nunito,sans-serif`;
+  document.body.style.fontSize=fs+'px';
+
+  const t=document.getElementById('el-title');
+  if(t)t.textContent=cfg.app_title||defaultConfig.app_title;
+  const s=document.getElementById('el-subtitle');
+  if(s)s.textContent=cfg.subtitle||defaultConfig.subtitle;
+}
+
+window.elementSdk.init({
+  defaultConfig,
+  onConfigChange:async(cfg)=>applyConfig(cfg),
+  mapToCapabilities:(cfg)=>({
+    recolorables:[
+      {get:()=>cfg.background_color||defaultConfig.background_color,set:v=>{cfg.background_color=v;window.elementSdk.setConfig({background_color:v})}},
+      {get:()=>cfg.surface_color||defaultConfig.surface_color,set:v=>{cfg.surface_color=v;window.elementSdk.setConfig({surface_color:v})}},
+      {get:()=>cfg.text_color||defaultConfig.text_color,set:v=>{cfg.text_color=v;window.elementSdk.setConfig({text_color:v})}},
+      {get:()=>cfg.primary_color||defaultConfig.primary_color,set:v=>{cfg.primary_color=v;window.elementSdk.setConfig({primary_color:v})}},
+      {get:()=>cfg.accent_color||defaultConfig.accent_color,set:v=>{cfg.accent_color=v;window.elementSdk.setConfig({accent_color:v})}},
+    ],
+    borderables:[],
+    fontEditable:{get:()=>cfg.font_family||defaultConfig.font_family,set:v=>{cfg.font_family=v;window.elementSdk.setConfig({font_family:v})}},
+    fontSizeable:{get:()=>cfg.font_size||defaultConfig.font_size,set:v=>{cfg.font_size=v;window.elementSdk.setConfig({font_size:v})}}
+  }),
+  mapToEditPanelValues:(cfg)=>new Map([
+    ['app_title',cfg.app_title||defaultConfig.app_title],
+    ['subtitle',cfg.subtitle||defaultConfig.subtitle]
+  ])
+});
+
+lucide.createIcons();
+</script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9e5f377584b31c0e',t:'MTc3NTEyNjQzOS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
